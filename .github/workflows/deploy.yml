@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -74,31 +75,12 @@ jobs:
           files: weauto.tar.gz
           prerelease: true
 
-      # 同步上传到 Cloudflare R2（2026-10-15）：N150 在大陆，出境到 GitHub 只剩约
-      # 3.5KB/s（ghproxy 镜像已废、直连不通），产物稍大就永远下不完，部署陷入
-      # 无限重试。R2 走 Cloudflare 通道实测约 698KB/s，deploy-agent 会优先从这拉。
-      # continue-on-error：R2 没配凭据时只是跳过上传，发布与部署照旧（自动回退）。
-      - name: Upload to R2
-        continue-on-error: true
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          # 自定义 endpoint 必须显式给 region，aws cli 否则会报 "You must specify a region"
-          AWS_DEFAULT_REGION: auto
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-        run: |
-          set -euo pipefail
-          if [ -z "${R2_BUCKET:-}" ] || [ -z "${R2_ACCOUNT_ID:-}" ]; then
-            echo "R2 未配置（缺 R2_BUCKET / R2_ACCOUNT_ID），跳过上传"
-            exit 0
-          fi
-          ENDPOINT="${R2_ENDPOINT:-https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com}"
-          aws s3 cp weauto.tar.gz \
-            "s3://${R2_BUCKET}/weauto/${{ steps.ver.outputs.sha }}/weauto.tar.gz" \
-            --endpoint-url "$ENDPOINT"
-          echo "✓ 已上传到 R2"
+      # 共享 Action：GitHub OIDC → 上传门卫 Worker → R2；仓库内无 Secret，失败只告警。
+      - name: Upload artifact to R2
+        uses: sherlockguo-yc/deploy-tools/r2-upload@v1
+        with:
+          artifact: weauto.tar.gz
+          sha: ${{ steps.ver.outputs.sha }}
 
       - name: Notify N150
         continue-on-error: true
