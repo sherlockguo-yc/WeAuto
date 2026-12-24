@@ -56,8 +56,8 @@ const DEFAULT_PORT = 9333;
 const EMBEDDED_PAIRING = null;
 /** 等客户端起来并出现 page target 的上限 */
 const BOOT_TIMEOUT_MS = 45_000;
-/** 挂上 CDP 后等 Authorization 头上限 */
-const CAPTURE_TIMEOUT_MS = 25_000;
+/** 挂上 CDP 后等 Authorization 头上限（5.13.2 实测 reload 后约 19s 才发鉴权请求，留足余量） */
+const CAPTURE_TIMEOUT_MS = 60_000;
 /** 等进程退出的上限 */
 const QUIT_TIMEOUT_MS = 15_000;
 
