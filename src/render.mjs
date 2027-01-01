@@ -382,7 +382,10 @@ export function layout({ title, active, body, user = null, banner = '', settings
 <title>WeAuto · ${esc(title)}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0e14">
 <link rel="stylesheet" href="/style.css">
+<script src="/pwa.js" defer></script>
 </head>
 <body>
 ${banner}
@@ -419,7 +422,10 @@ export function authPage({ mode, error = '', redirect = '/', hasUsers = true }) 
 <title>WeAuto · ${esc(title)}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0e14">
 <link rel="stylesheet" href="/style.css">
+<script src="/pwa.js" defer></script>
 </head>
 <body class="auth-body">
 <form class="card auth-card" method="post" action="${isSetup ? '/setup' : '/login'}">
@@ -477,7 +483,10 @@ export function registerPage({ code = '', error = '', fatal = '', username = '' 
 <title>WeAuto · 注册</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0e14">
 <link rel="stylesheet" href="/style.css">
+<script src="/pwa.js" defer></script>
 </head>
 <body class="auth-body">
 ${body}
